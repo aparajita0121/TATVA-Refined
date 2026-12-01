@@ -1,107 +1,343 @@
 # TATVA — Nutrition Label Intelligence
 
-TATVA is a Streamlit app for packaged-food labels. You upload a nutrition-label photo, OCR extracts the values, you correct anything wrong, and TATVA produces a transparent report: goal scores, an optional Nutri-Score classifier prediction, and structured ingredient notices with their evidence level and source.
+<p align="center">
+  <strong>Understand what's inside your food. Make more informed choices.</strong>
+</p>
 
-TATVA is educational. It is not medical advice, and it does not establish that a product causes or prevents disease.
+<p align="center">
+  <a href="https://tatva-assist.streamlit.app/">
+    <img src="https://img.shields.io/badge/Live%20App-Try%20TATVA-brightgreen?style=for-the-badge&logo=streamlit" alt="Live App"/>
+  </a>
+  <img src="https://img.shields.io/badge/Python-3.12-blue?style=for-the-badge&logo=python" alt="Python"/>
+  <img src="https://img.shields.io/badge/Framework-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit" alt="Streamlit"/>
+  <img src="https://img.shields.io/badge/OCR-EasyOCR-orange?style=for-the-badge" alt="EasyOCR"/>
+  <img src="https://img.shields.io/badge/Status-Deployed-success?style=for-the-badge" alt="Deployed"/>
+</p>
 
-## What it does
+<p align="center">
+  <a href="https://tatva-assist.streamlit.app/"><strong>Launch TATVA →</strong></a>
+</p>
 
-- **OCR extraction** (EasyOCR) with row reconstruction, from JPG, PNG or WEBP images.
-- **Nutrient parsing** that is unit-aware. It converts kJ to kcal when only kJ is printed, grams of sodium to milligrams, and salt to sodium. It reads `1,200 mg` as 1200, not 1.2. Each parse also returns notes for anything that needs checking.
-- **Missing is not zero.** A value the parser cannot find is blank in the form and listed in the report as "not on label". Goal scores are then marked **provisional**. Explicit zeros stay zero.
-- **Transparent goal scores** (0–100): muscle gain, weight management and overall balance. These are heuristic rules, not validated clinical measures.
-- **Nutri-Score A–E classifier** (Random Forest, optional). It refuses to run on incomplete input, and it reports the feature order it uses.
-- **Ingredient evidence notices** from a structured database (`ingredient_engine/database.py`), covering cancer-related and reproductive/endocrine concerns. Each notice shows its evidence level, evidence basis, regulatory context and source organisation.
-- **JSON report download.**
+---
 
-## What it deliberately does not do
+## About
 
-- It does not state that any ingredient causes cancer or infertility. Evidence levels describe hazard classifications, and the report says so.
-- It does not treat every unfamiliar ingredient as harmful.
-- It does not use an LLM. There is no Qwen, Ollama or generated text in this build. The report is produced by deterministic code.
+**TATVA** is a nutrition-label intelligence application designed to make packaged-food analysis more understandable, transparent, and accessible.
 
-## Architecture
+Food labels contain valuable information, but interpreting nutrient quantities, understanding unfamiliar additives, and identifying ingredients with potential health concerns can be difficult.
+
+TATVA simplifies this process. Upload a photograph of a packaged food's nutrition label, extract its nutritional information using Optical Character Recognition (OCR), review the extracted values, and receive a structured analysis.
+
+Beyond conventional nutrition scoring, TATVA includes an evidence-aware ingredient screening system that highlights selected ingredients associated with cancer-related hazards and reproductive or endocrine health concerns.
+
+The goal is simple: help people look beyond the front of a food package and understand what is actually listed on its label.
+
+## Features
+
+### 1. Nutrition Label Scanning
+
+- Upload nutrition-label images in JPG, JPEG, PNG, or WEBP formats.
+- Extract printed text using EasyOCR.
+- Reconstruct detected text into rows for easier interpretation.
+- Review and correct extracted nutrient values before analysis.
+
+### 2. Intelligent Nutrient Extraction
+
+TATVA processes common nutritional values, including:
+
+- Energy
+- Protein
+- Total carbohydrates
+- Total sugars
+- Added sugars
+- Total fat
+- Saturated fat
+- Trans fat
+- Dietary fibre
+- Sodium
+
+The parser also handles common unit conversions, including:
+- kJ to kcal
+- Grams of sodium to milligrams
+- Salt to estimated sodium content
+- Thousands separators in numerical values
+
+Missing values are kept distinct from actual zero values to avoid silently treating unavailable information as zero.
+
+### 3. Personalized Nutrition Analysis
+
+TATVA generates transparent heuristic scores across three dimensions:
+
+| Score | Purpose |
+|---|---|
+| Muscle Gain | Evaluates nutritional characteristics relevant to protein-focused food choices. |
+| Weight Management | Evaluates nutritional characteristics relevant to calorie and sugar awareness. |
+| Overall Balance | Provides a combined overview of selected nutritional parameters. |
+
+Scores are presented on a 0–100 scale. When important nutrient information is missing, the analysis is marked provisional.
+
+### 4. Ingredient Health Screening
+
+One of TATVA's key features is its structured ingredient screening engine.
+
+It checks selected ingredients against a curated database and separates findings into two screening categories:
+
+**Cancer-related screening**
+- Highlights selected ingredients with cancer-related hazard classifications or regulatory concerns.
+- Includes evidence categories such as IARC classifications where represented in the database.
+- Distinguishes human evidence, animal evidence, and regulatory findings.
+
+**Reproductive and endocrine health screening**
+- Highlights selected ingredients associated with reproductive or endocrine health concerns.
+- Communicates the available evidence basis and relevant context.
+
+Each matched ingredient can include:
+- Ingredient name
+- Category
+- Evidence level
+- Evidence basis
+- Hazard classification
+- Regulatory context
+- Source organisation
+- Reference information
+
+The matching engine uses ingredient names, aliases, and additive codes, with safeguards against common substring false positives.
+
+**Important:** These notices are evidence-aware screening alerts, not diagnoses or proof that consuming a particular product causes cancer, infertility, or hormonal disorders. Hazard classification does not by itself establish the risk associated with a particular exposure.
+
+### 5. Nutri-Score Classification
+
+TATVA includes an optional Random Forest-based Nutri-Score A–E classifier.
+
+- Requires complete nutritional inputs before prediction.
+- Reports the feature order used for prediction.
+- Uses an external model download and local cache.
+- Can operate independently of the core nutrition analysis when the classifier is unavailable.
+
+The classifier is an experimental component and should not be treated as a validated regulatory Nutri-Score implementation.
+
+### 6. Structured Analysis Report
+
+- Review extracted nutritional information.
+- View goal-based scores.
+- Inspect ingredient screening notices.
+- Understand missing or uncertain information.
+- Export the analysis as a JSON report.
+
+---
+
+## How It Works
+
+```text
+       FOOD LABEL IMAGE
+              |
+              v
+       IMAGE PREPROCESSING
+              |
+              v
+          EasyOCR
+              |
+              v
+       TEXT EXTRACTION
+              |
+              v
+      NUTRIENT PARSING
+              |
+              v
+       USER VERIFICATION
+              |
+        +-----+------+
+        |            |
+        v            v
+  NUTRITION       INGREDIENT
+   ANALYSIS        SCREENING
+        |            |
+        v            v
+  GOAL SCORES    EVIDENCE-BASED
+  & OPTIONAL     HEALTH NOTICES
+  CLASSIFIER         |
+        |            |
+        +-----+------+
+              |
+              v
+       STRUCTURED REPORT
+              |
+              v
+          JSON EXPORT
+```
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Programming Language | Python |
+| Frontend | Streamlit |
+| OCR | EasyOCR |
+| Image Processing | OpenCV, Pillow |
+| Data Processing | NumPy, Pandas |
+| Machine Learning | Scikit-learn |
+| Model Serialization | Joblib |
+| Ingredient Screening | Custom Python matching and evidence database |
+| Deployment | Streamlit Community Cloud |
+
+## Project Structure
 
 ```text
 TATVA/
-├── app.py                     Streamlit UI (scan, review, report, guide)
-├── tatva_core.py              Nutrient parser, goal scores, classifier wrapper, analysis
-├── ocr_engine.py              EasyOCR wrapper and row reconstruction
+│
+├── app.py
+│   └── Streamlit application and user interface
+│
+├── tatva_core.py
+│   └── Nutrient parsing, scoring and classifier integration
+│
+├── ocr_engine.py
+│   └── Image processing and OCR extraction
+│
 ├── ingredient_engine/
-│   ├── database.py            Structured ingredient records, evidence vocabulary, negation rules
-│   ├── matcher.py             E/INS codes, whole-word aliases, uncertain/fuzzy matching
-│   └── screening.py           Splits matches into cancer and reproductive screens
+│   ├── database.py
+│   ├── matcher.py
+│   └── screening.py
+│
+├── models/
+│   └── README.md
+│
 ├── tests/
-│   ├── _path.py               Puts the project root on sys.path for both pytest and unittest
-│   ├── test_nutrition.py      Parser, missing values, scores, classifier guards
-│   ├── test_ingredients.py    Synonyms, codes, false-positive controls, evidence fields
-│   ├── test_integration.py    OCR-text → parse → analysis → JSON, with classifier mocked
-│   └── test_ocr.py            Skips when OpenCV/EasyOCR are not installed
-├── models/cache/              Downloaded classifier is stored here (git-ignored)
-├── .streamlit/config.toml
-├── requirements.txt           Runtime dependencies
-├── requirements-dev.txt       Adds pytest
-└── runtime.txt
+│   ├── test_nutrition.py
+│   ├── test_ingredients.py
+│   ├── test_integration.py
+│   └── test_ocr.py
+│
+├── requirements.txt
+├── requirements-dev.txt
+├── runtime.txt
+├── AUDIT.md
+└── README.md
 ```
 
-## Installation and running locally (Windows PowerShell)
+## Run Locally
+
+### Prerequisites
+
+- Python 3.12
+- Git
+- VS Code or another Python IDE
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/TATVA-Refined.git
+cd TATVA-Refined
+```
+
+### 2. Create a virtual environment
+
+**Windows PowerShell:**
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements-dev.txt
-streamlit run app.py
 ```
 
-On the first OCR scan EasyOCR downloads its English model. On the first Nutri-Score prediction TATVA downloads the classifier into `models/cache/`. Both need internet access once.
+### 3. Install dependencies
 
-## Running the tests
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements-dev.txt
+```
 
-```powershell
-# pytest (recommended)
+### 4. Launch the application
+
+```bash
+python -m streamlit run app.py
+```
+
+Open the local URL displayed in your terminal, usually:
+
+```text
+http://localhost:8501
+```
+
+The first OCR scan may take longer because EasyOCR downloads its language model.
+
+## Run Tests
+
+Run the test suite using:
+
+```bash
 python -m pytest -q
+```
 
-# standard library only (no pytest needed for the logic tests)
+Alternatively, use Python's built-in unittest framework:
+
+```bash
 cd tests
 python -m unittest -v test_nutrition test_ingredients test_integration test_ocr
 ```
 
-`test_ocr.py` skips automatically when OpenCV or EasyOCR is missing. Nothing in the test suite downloads the classifier: those tests mock it.
+## Deployment
 
-## Environment variables
+TATVA is deployed using **Streamlit Community Cloud**.
 
-| Variable | Purpose |
-|---|---|
-| `TATVA_MODEL_URL` | Override the classifier download URL. |
-| `TATVA_MODEL_SHA256` | **Recommended.** SHA-256 of the classifier file. When set, a download or cached file that does not match is rejected. The classifier is a pickle, and unpickling an unverified file can run arbitrary code. |
+Live application:
 
-## Deploying on Streamlit Community Cloud
+**https://tatva-assist.streamlit.app/**
 
-1. Push this folder to a GitHub repository, with `app.py` at the root.
-2. Go to https://share.streamlit.io/, choose **Create app**, and select the repository, branch and `app.py`.
-3. Open **Advanced settings** and choose Python 3.12. Streamlit Cloud does not reliably read `runtime.txt`, so set the version there.
-4. Optionally add `TATVA_MODEL_URL` and `TATVA_MODEL_SHA256` under **Secrets** or the environment settings.
-5. Deploy. The first run is slow, while EasyOCR and the classifier are fetched.
+To deploy your own instance:
 
-**Resource note:** `easyocr` depends on PyTorch, which is large. Free Streamlit Cloud resources may not be enough to load it. If the app runs out of memory, that dependency is the likely cause, and it needs a lighter OCR setup.
+1. Push the project to a GitHub repository.
+2. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/).
+3. Select the repository and `main` branch.
+4. Set the main file path to `app.py`.
+5. Select Python 3.12 in Advanced Settings.
+6. Deploy the application.
 
-## Model configuration
+## Limitations and Transparency
 
-The Nutri-Score classifier is `food_classifier.pkl`, from the upstream TATVAAI repository. It is not included in this ZIP. The repository reports about 74.57% accuracy on a held-out set of 468 examples. This is a useful baseline, not a guarantee for every product or market.
+TATVA is an evolving project. Its current implementation has important limitations:
 
-The upstream LoRA adapter (`Qwen/Qwen2.5-1.5B-Instruct` base) is **not** used. It is a different model from the Qwen2.5-3B used in the separate local training workflow, and its weights file is a Git LFS pointer in the source repository.
+- Nutrition scores use heuristic rules and are not clinically validated.
+- OCR accuracy depends on image quality, label layout, lighting, and text clarity.
+- OCR output should be reviewed before relying on the analysis.
+- Ingredient database references have not yet been independently verified against all primary sources.
+- Ingredient screening covers selected entries, not every food additive or chemical.
+- The optional Nutri-Score classifier is not verified in this build; its model file is not packaged with the project.
+- The Qwen LoRA model from the upstream repository is not integrated into this build.
+- The application does not determine actual ingredient exposure or individual health risk.
 
-## Known limitations
-
-- **Unverified references.** Every ingredient record has `source_verified = False`. The classifications were written without live access to the primary sources. Check each one against the reference named in `reference_hint` before relying on it, then set the flag and date it.
-- **Classifier not verified in this build.** The pickle was not available in the build environment, so its loading, feature order and predictions were tested with mocks only. Pin it with `TATVA_MODEL_SHA256`.
-- **OCR** is not tested against real label photos in this build. Parsing is tested on text samples only.
-- **Streamlit UI** was smoke-run with a stub `streamlit` module, not in a live server.
-- **Scores are heuristics**, and missing inputs make them provisional rather than correct.
-- Layouts with values per 100 g and per serving side by side are flagged for review, not separated automatically.
-- Other-ingredient observations (sweeteners, colours, preservatives beyond the screening list) are not implemented.
+Contributions that improve scientific accuracy, reference verification, OCR reliability, and testing are welcome.
 
 ## Disclaimer
 
-TATVA is educational food-label analysis. It is not medical advice, a diagnosis, or a substitute for a clinician or dietitian.
+TATVA is an educational food-label analysis tool. It is not a medical device and does not provide medical advice, diagnosis, or treatment recommendations.
+
+Ingredient hazard classifications and research associations should not be interpreted as proof that consuming a product will cause a particular disease. Actual risk depends on factors such as exposure, quantity, frequency, individual circumstances, and the available scientific evidence.
+
+Always consult qualified healthcare professionals for medical or dietary advice.
+
+## Contributing
+
+Contributions are welcome!
+
+If you find a bug or have an idea for improvement:
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Make your changes.
+4. Add or update relevant tests.
+5. Submit a pull request with a clear explanation.
+
+## License
+
+Choose and add an appropriate open-source license before distributing or reusing this project. Until a license is added, standard copyright restrictions apply.
+
+---
+
+<p align="center">
+  <strong>TATVA</strong><br/>
+  <em>Look beyond the label.</em>
+</p>
+
+<p align="center">
+  <a href="https://tatva-assist.streamlit.app/">Try the Live Application</a>
+</p>
