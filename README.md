@@ -215,66 +215,6 @@ TATVA/
 └── README.md
 ```
 
-## Run Locally
-
-### Prerequisites
-
-- Python 3.12
-- Git
-- VS Code or another Python IDE
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/TATVA-Refined.git
-cd TATVA-Refined
-```
-
-### 2. Create a virtual environment
-
-**Windows PowerShell:**
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
-
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements-dev.txt
-```
-
-### 4. Launch the application
-
-```bash
-python -m streamlit run app.py
-```
-
-Open the local URL displayed in your terminal, usually:
-
-```text
-http://localhost:8501
-```
-
-The first OCR scan may take longer because EasyOCR downloads its language model.
-
-## Run Tests
-
-Run the test suite using:
-
-```bash
-python -m pytest -q
-```
-
-Alternatively, use Python's built-in unittest framework:
-
-```bash
-cd tests
-python -m unittest -v test_nutrition test_ingredients test_integration test_ocr
-```
-
 ## Deployment
 
 TATVA is deployed using **Streamlit Community Cloud**.
@@ -282,15 +222,6 @@ TATVA is deployed using **Streamlit Community Cloud**.
 Live application:
 
 **https://tatva-assist.streamlit.app/**
-
-To deploy your own instance:
-
-1. Push the project to a GitHub repository.
-2. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/).
-3. Select the repository and `main` branch.
-4. Set the main file path to `app.py`.
-5. Select Python 3.12 in Advanced Settings.
-6. Deploy the application.
 
 ## Limitations and Transparency
 
@@ -314,22 +245,6 @@ TATVA is an educational food-label analysis tool. It is not a medical device and
 Ingredient hazard classifications and research associations should not be interpreted as proof that consuming a product will cause a particular disease. Actual risk depends on factors such as exposure, quantity, frequency, individual circumstances, and the available scientific evidence.
 
 Always consult qualified healthcare professionals for medical or dietary advice.
-
-## Contributing
-
-Contributions are welcome!
-
-If you find a bug or have an idea for improvement:
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Make your changes.
-4. Add or update relevant tests.
-5. Submit a pull request with a clear explanation.
-
-## License
-
-Choose and add an appropriate open-source license before distributing or reusing this project. Until a license is added, standard copyright restrictions apply.
 
 ---
 
